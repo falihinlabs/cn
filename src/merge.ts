@@ -92,11 +92,20 @@ function parseToken(token: string): Token {
     else if (char === "]") square--;
     else if (char === "(") round++;
     else if (char === ")") round--;
+    else if (char === "\\") i++;
+    else if (char === '"' || char === "'") {
+      // Brackets, colons and slashes inside quotes belong to the value.
+      while (++i < token.length && token[i] !== char) if (token[i] === "\\") i++;
+    }
   }
 
   let name = token.slice(start);
   const important = name.endsWith("!") || name[0] === "!";
-  if (important) name = name.endsWith("!") ? name.slice(0, -1) : name.slice(1);
+  if (name.endsWith("!")) name = name.slice(0, -1);
+  else if (important) {
+    name = name.slice(1);
+    start++;
+  }
 
   let group: number | string | undefined;
   let hasSlash = false;
