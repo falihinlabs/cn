@@ -1,6 +1,6 @@
 # Third-party notices
 
-The class tables in `tables.generated.js` are generated from the default configuration of [tailwind-merge](https://github.com/dcastil/tailwind-merge) 3.7.0, and `validators.js` and the merge rules follow its behavior.
+The class tables in `tables.generated.js` are generated from the default configuration of [tailwind-merge](https://github.com/dcastil/tailwind-merge) 3.7.3, and `validators.js` and the merge rules follow its behavior.
 
 ```
 MIT License

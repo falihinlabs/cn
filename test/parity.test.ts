@@ -38,3 +38,8 @@ test("values are joined like clsx", () => {
   const values: ClassValue[][] = [[], ["a", "b"], ["a", null, undefined, false, true, 0, "", "b"], [["a", ["b", [false, "c"]]]], [{ a: true, b: 0, "c d": 1 }], [1, 2.5, NaN], ["a", { b: "x" }, [{ c: null, d: {} }]], [[]], [{}]];
   for (const value of values) assert.equal(cn(...value), clsx(...(value as Parameters<typeof clsx>)), JSON.stringify(value));
 });
+
+test("a leading ! works together with a /value", () => {
+  assert.equal(cn("!leading-4 !text-lg/7"), "!text-lg/7");
+  assert.equal(cn("!text-sm !text-lg/7"), "!text-lg/7");
+});
