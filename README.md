@@ -27,13 +27,13 @@ Custom themes and class prefixes are not supported yet. Use `tailwind-merge` if 
 
 ## Speed
 
-Median time per call in Node.js 24 on a laptop; the gain differs per browser and per list. Run `npm run build` and `npm run bench` to measure it yourself.
+Median time per call on a laptop, `cn` against `clsx` + `tailwind-merge`. Times vary with the browser and the list. Run `npm run build` and `npm run bench` for the Node.js numbers.
 
-| Call | `cn` | `clsx` + `tailwind-merge` |
+| Call | Node.js 24 | Chrome |
 | --- | ---: | ---: |
-| Base, condition and `className`, repeated | 39 ns | 620 ns |
-| The same list again | 50 ns | 54 ns |
-| A list never seen before | 3.5 µs | 14 µs |
+| Base, condition and `className`, repeated | 39 ns, was 620 ns | 53 ns, was 143 ns |
+| The same single list again | 50 ns, was 54 ns | not measured |
+| A list never seen before | 3.5 µs, was 14 µs | 3.0 µs, was 5.0 µs |
 
 ## Security
 
