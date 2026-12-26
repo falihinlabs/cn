@@ -20,7 +20,7 @@ It runs in browsers and in Node.js 20 or newer, with any framework.
 ## Behavior
 
 - Strings, numbers, arrays and objects are joined as in `clsx`. Falsy values are skipped.
-- When two Tailwind classes set the same thing under the same variants, the last one stays. The tests compare the result with `tailwind-merge` 3.7 on more than 100,000 class lists.
+- When two Tailwind classes set the same thing under the same variants, the last one stays. The tests compare the result with `tailwind-merge` 3.7.3 on more than 100,000 class lists.
 - Other class names are kept as they are.
 
 Custom themes and class prefixes are not supported yet. Use `tailwind-merge` if you need them.
