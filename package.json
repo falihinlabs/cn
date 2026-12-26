@@ -1,0 +1,31 @@
+{
+  "name": "@falihinlabs/cn",
+  "version": "0.1.0",
+  "description": "Joins class names and resolves Tailwind CSS v4 conflicts. Small, cached and free of dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "THIRD_PARTY_NOTICES.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/falihinlabs/cn.git" },
+  "homepage": "https://github.com/falihinlabs/cn#readme",
+  "bugs": { "url": "https://github.com/falihinlabs/cn/issues" },
+  "author": "Falihin Labs (https://github.com/falihinlabs)",
+  "keywords": ["tailwindcss", "classnames", "clsx", "tailwind-merge", "typescript"],
+  "scripts": {
+    "tables": "node --experimental-strip-types scripts/tables.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types \"test/*.test.ts\"",
+    "bench": "node --experimental-strip-types scripts/bench.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.0",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": { "access": "public" }
+}

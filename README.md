@@ -1,0 +1,50 @@
+# @falihinlabs/cn
+
+Joins class names and resolves Tailwind CSS v4 conflicts. It replaces `clsx` and `tailwind-merge` in one package without dependencies.
+
+```ts
+import { cn } from "@falihinlabs/cn";
+
+cn("px-2 py-1", isActive && "bg-blue-600", { "text-white": isActive }); // "px-2 py-1 bg-blue-600 text-white"
+cn("p-2 text-sm", "p-4"); // "text-sm p-4"
+```
+
+## Install
+
+```bash
+npm install @falihinlabs/cn
+```
+
+It runs in browsers and in Node.js 20 or newer, with any framework.
+
+## Behavior
+
+- Strings, numbers, arrays and objects are joined as in `clsx`. Falsy values are skipped.
+- When two Tailwind classes set the same thing under the same variants, the last one stays. The tests compare the result with `tailwind-merge` 3.7 on more than 100,000 class lists.
+- Other class names are kept as they are.
+
+Custom themes and class prefixes are not supported yet. Use `tailwind-merge` if you need them.
+
+## Speed
+
+Median time per call in Node.js 24 on a laptop; the gain differs per browser and per list. Run `npm run build` and `npm run bench` to measure it yourself.
+
+| Call | `cn` | `clsx` + `tailwind-merge` |
+| --- | ---: | ---: |
+| Base, condition and `className`, repeated | 39 ns | 620 ns |
+| The same list again | 50 ns | 54 ns |
+| A list never seen before | 3.5 µs | 14 µs |
+
+## Security
+
+- No runtime dependencies and no install scripts.
+- Input is handled in linear time, so long class names cannot stall a page.
+- Caches have a fixed size, and only an object's own keys are read.
+
+`cn` does not escape HTML. Let your framework write the `class` attribute, and do not build HTML strings from its result.
+
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © Falihin Labs. The class tables come from tailwind-merge; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
