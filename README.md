@@ -1,3 +1,16 @@
+<p align="center">
+  <a href="https://github.com/falihinlabs/cn">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/falihinlabs/cn/main/.github/assets/cn-dark.svg">
+      <img alt="Falihin Labs cn" src="https://raw.githubusercontent.com/falihinlabs/cn/main/.github/assets/cn-light.svg" width="200">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@falihinlabs/cn"><img alt="npm version" src="https://img.shields.io/npm/v/@falihinlabs/cn?style=flat-square&logo=npm&logoColor=CB3837&color=15171C"></a>
+</p>
+
 # @falihinlabs/cn
 
 Joins class names and resolves Tailwind CSS v4 conflicts. It replaces `clsx` and `tailwind-merge` in one package without dependencies.
