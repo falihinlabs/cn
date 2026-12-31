@@ -1,5 +1,5 @@
 import { createCache } from "./cache.ts";
-import { CHECK_NAMES, CHECKS, CONFLICTS, LITERALS, ORDERED_VARIANTS, SLASH_CONFLICTS, SLASH_GROUPS } from "./tables.generated.ts";
+import { CHECKS, CONFLICTS, LITERALS, ORDERED_VARIANTS, SLASH_CONFLICTS, SLASH_GROUPS } from "./tables.generated.ts";
 import { validators } from "./validators.ts";
 
 type Check = { test: (value: string) => boolean; group: number };
@@ -16,16 +16,28 @@ const parseConflicts = (text: string) =>
 function buildTables(): Tables {
   const literals = new Map<string, number>();
   LITERALS.split("|").forEach((names, group) => {
-    if (names) for (const name of names.split(" ")) literals.set(name, group);
+    const outer: string[] = [];
+    let path = "";
+    for (const [, name, mark] of names.matchAll(/([^ ()=]*)(=?\(|\)*)/g) as Iterable<[string, string, string]>) {
+      const opens = mark.endsWith("(");
+      if (name && (!opens || mark[0] === "=")) literals.set(path + name, group);
+      if (opens) {
+        outer.push(path);
+        path += `${name}-`;
+      } else for (const _ of mark) path = outer.pop()!;
+    }
   });
+  const list = Object.values(validators);
   const checks = new Map<string, Check[]>();
   let longest = 0;
+  let group = 0;
   for (const entry of CHECKS.split("|")) {
-    const [prefix, ...list] = entry.split(" ") as [string, ...string[]];
+    const [prefix, runs] = entry.split(" ") as [string, string];
     longest = Math.max(longest, prefix.length);
-    checks.set(prefix, list.map((item) => {
-      const [check, group] = item.split(":").map(Number) as [number, number];
-      return { test: validators[CHECK_NAMES[check]!], group };
+    checks.set(prefix, [...runs.matchAll(/(\D+?)(\+|\d+)/g)].flatMap(([, letters, next]) => {
+      group = next === "+" ? group + 1 : Number(next);
+      const own = group;
+      return [...letters!].map((letter) => ({ test: list[letter.charCodeAt(0) - 65]!, group: own }));
     }));
   }
   return { literals, checks, longest, conflicts: parseConflicts(CONFLICTS), slashConflicts: parseConflicts(SLASH_CONFLICTS), ordered: new Set(ORDERED_VARIANTS.split(" ")) };
