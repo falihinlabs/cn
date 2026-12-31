@@ -4,8 +4,8 @@ import { validators } from "./validators.ts";
 
 type Check = { test: (value: string) => boolean; group: number };
 type Tables = { literals: Map<string, number>; checks: Map<string, Check[]>; longest: number; conflicts: Map<number, number[]>; slashConflicts: Map<number, number[]>; ordered: Set<string> };
-/** `id` is the variants plus what the class sets; `overrides` are the ids an earlier class loses to it. `null`: not a Tailwind class. */
-type Token = { id: string; overrides: string[] } | null;
+/** Classes compete when `scope` (their variants) is equal and an earlier `group` is the same or in `overrides`. No `scope`: not a Tailwind class. */
+type Token = { scope: string; group: number; overrides: readonly number[] };
 
 const parseConflicts = (text: string) =>
   new Map(text.split(" ").map((entry) => {
@@ -44,6 +44,9 @@ function buildTables(): Tables {
 }
 
 let tables: Tables | undefined;
+
+const NONE: readonly number[] = [];
+const NOT_TAILWIND: Token = { scope: "", group: 0, overrides: NONE };
 
 function runChecks(list: Check[] | undefined, value: string): number | undefined {
   if (list) for (const check of list) if (check.test(value)) return check.group;
@@ -132,31 +135,33 @@ function parseToken(token: string): Token {
       }
     }
   } else group = groupOf(name, all);
-  if (group === undefined) return null;
+  if (group === undefined) return NOT_TAILWIND;
 
-  // A class name has no spaces, so the space keeps the variants and the group apart.
+  // A class name has no spaces, so the space keeps the variants and a CSS property apart.
   const scope = `${sortVariants(variants, all.ordered)}${important ? "!" : ""} `;
-  const overrides = typeof group === "number" ? [...(all.conflicts.get(group) ?? []), ...((hasSlash && all.slashConflicts.get(group)) || [])] : [];
-  return { id: scope + group, overrides: overrides.map((other) => scope + other) };
+  if (typeof group === "string") return { scope: scope + group, group: 0, overrides: NONE };
+  const overrides = all.conflicts.get(group) ?? NONE;
+  const more = hasSlash && all.slashConflicts.get(group);
+  return { scope, group, overrides: more ? [...overrides, ...more] : overrides };
 }
 
 /** Longer lists are merged without the caches: a cached piece can keep the whole list in memory. */
 export const MAX_CACHED_LENGTH = 4096;
-const NOT_TAILWIND = { id: "", overrides: [] };
-const tokens = createCache<NonNullable<Token>>(2000, 128);
-const parse = (token: string) => parseToken(token) ?? NOT_TAILWIND;
+const tokens = createCache<Token>(2000, 128);
 
 function mergeClasses(classes: string): string {
   const names = classes.trim().split(/\s+/);
   const cacheable = classes.length <= MAX_CACHED_LENGTH;
-  const taken = new Set<string>();
+  const scopes = new Map<string, Set<number>>();
   let result = "";
   for (let i = names.length - 1; i >= 0; i--) {
     const name = names[i]!;
-    const { id, overrides } = cacheable ? tokens(name, parse) : parse(name);
-    if (id) {
-      if (taken.has(id)) continue;
-      taken.add(id);
+    const { scope, group, overrides } = cacheable ? tokens(name, parseToken) : parseToken(name);
+    if (scope) {
+      let taken = scopes.get(scope);
+      if (!taken) scopes.set(scope, (taken = new Set()));
+      else if (taken.has(group)) continue;
+      taken.add(group);
       for (const other of overrides) taken.add(other);
     }
     result = result ? `${name} ${result}` : name;

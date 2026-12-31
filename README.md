@@ -38,6 +38,10 @@ It runs in browsers and in Node.js 20 or newer, with any framework.
 
 Custom themes and class prefixes are not supported yet. Use `tailwind-merge` if you need them.
 
+## Size
+
+7.2 kB minified and gzipped. `clsx` 2.1.1 with `tailwind-merge` 3.7.3 is 9.0 kB, bundled the same way with esbuild.
+
 ## Speed
 
 Median time per call on a laptop, `cn` against `clsx` + `tailwind-merge`. Times vary with the browser and the list. Run `npm run build` and `npm run bench` for the Node.js numbers.
