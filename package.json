@@ -1,6 +1,6 @@
 {
   "name": "@falihinlabs/cn",
-  "version": "0.1.1",
+  "version": "0.1.1-rc.2",
   "description": "Joins class names and resolves Tailwind CSS v4 conflicts. Small, cached and free of dependencies.",
   "license": "MIT",
   "type": "module",
